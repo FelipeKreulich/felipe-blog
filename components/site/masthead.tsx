@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { Search } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -23,6 +24,9 @@ export async function Masthead() {
         <span className="hidden items-center gap-2 sm:flex">{today}<span aria-hidden className="text-accent">·</span><Clock /></span>
         <span className="sm:hidden"><Clock /></span>
         <div className="flex items-center gap-3">
+          <Link href="/search" aria-label={t("search.label")} title={t("search.label")} className="transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <Search className="size-3.5" />
+          </Link>
           <LocaleSwitch />
           <ThemeToggle />
           <UserMenu />

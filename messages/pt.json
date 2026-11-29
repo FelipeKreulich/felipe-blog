@@ -227,5 +227,13 @@
     "count": "{n, plural, one {# artigo} other {# artigos}}",
     "empty": "Ainda não há artigos nesta seção.",
     "description": "Artigos sobre {name} no The Commit Times."
+  },
+  "search": {
+    "title": "Pesquisa",
+    "label": "Pesquisar no arquivo",
+    "placeholder": "Procurar artigos…",
+    "results": "{n, plural, =0 {Nenhum resultado} one {# resultado} other {# resultados}}",
+    "empty": "Nada encontrado para “{q}”.",
+    "tooShort": "Digite pelo menos 2 caracteres."
   }
 }

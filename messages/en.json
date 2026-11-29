@@ -227,5 +227,13 @@
     "count": "{n, plural, one {# article} other {# articles}}",
     "empty": "No articles in this section yet.",
     "description": "Articles about {name} on The Commit Times."
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the archive",
+    "placeholder": "Search articles…",
+    "results": "{n, plural, =0 {No results} one {# result} other {# results}}",
+    "empty": "Nothing found for “{q}”.",
+    "tooShort": "Type at least 2 characters."
   }
 }
