@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { LikeButton } from "@/components/post/like-button";
 import { Comments } from "@/components/post/comments";
 import { Share } from "@/components/post/share";
+import { readMinutes } from "@/lib/posts";
 
 export const revalidate = 60;
 
@@ -55,7 +56,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
     me ? db.like.findUnique({ where: { postId_userId: { postId: post.id, userId: me.id } } }).then(Boolean) : false,
   ]);
   const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { dateStyle: "long" }).format(post.publishedAt!);
-  const minutes = Math.max(1, Math.round(tr.content.split(/\s+/).length / 220));
+  const minutes = readMinutes(tr.content);
 
   const ownLocale = fallbackLocale ?? locale;
   const url = absolute(localePath(ownLocale, `/posts/${tr.slug}`));

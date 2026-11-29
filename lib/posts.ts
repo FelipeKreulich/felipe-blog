@@ -6,7 +6,7 @@ export type PostCard = {
   id: string; href: string; cover: string | null; title: string; excerpt: string; meta: string; tag: string | null;
 };
 
-const readMinutes = (md: string) => Math.max(1, Math.round(md.split(/\s+/).length / 220));
+export const readMinutes = (md: string) => Math.max(1, Math.ceil(md.trim().split(/\s+/).length / 200));
 
 // Posts publicados no idioma, já formatados para card.
 export async function getPostCards(locale: string, take?: number): Promise<PostCard[]> {
