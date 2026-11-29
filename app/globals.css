@@ -186,7 +186,13 @@ html[data-preload] { overflow: hidden; }
 }
 .article :not(pre) > code { background: var(--secondary); padding: 0.15em 0.35em; border-radius: 3px; font-weight: 400; }
 .article :not(pre) > code::before, .article :not(pre) > code::after { content: none; }
-.article pre { border: 1px solid var(--border); border-radius: 4px; font-size: 0.85em; }
+.article pre { border: 1px solid var(--border); border-radius: 4px; font-size: 0.85em; overflow-x: auto; max-width: 100%; }
+/* Nada no corpo do post pode alargar a página no mobile: URLs/palavras longas quebram,
+   tabelas e código rolam dentro do próprio bloco, media encolhe. */
+.article { overflow-wrap: anywhere; min-width: 0; }
+.article pre, .article code { overflow-wrap: normal; }
+.article table { display: block; overflow-x: auto; max-width: 100%; }
+.article img, .article video, .article iframe { max-width: 100%; height: auto; }
 .article code[data-theme] span { color: var(--shiki-light); }
 .dark .article code[data-theme] span { color: var(--shiki-dark); }
 
