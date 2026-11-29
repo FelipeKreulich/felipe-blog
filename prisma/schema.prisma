@@ -104,6 +104,7 @@ model Post {
   comments     Comment[]
   likes        Like[]
   deliveries   NewsletterDelivery[]
+  views        PostViewDay[]
 
   @@index([publishedAt])
 }
@@ -214,4 +215,15 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// Visualizações por post e por dia (anónimas: sem IP nem utilizador). Base do "Mais lidos" (janela de 30 dias).
+model PostViewDay {
+  postId String
+  day    DateTime @db.Date
+  count  Int      @default(0)
+  post   Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, day])
+  @@index([day])
 }

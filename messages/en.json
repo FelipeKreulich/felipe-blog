@@ -15,7 +15,8 @@
     "empty": "No editions published yet. Check back soon.",
     "readMore": "Read article",
     "minRead": "{n} min read",
-    "seeMore": "See more"
+    "seeMore": "See more",
+    "mostRead": "Most read"
   },
   "archive": {
     "title": "All editions",

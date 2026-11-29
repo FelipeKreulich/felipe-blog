@@ -7,6 +7,7 @@ import { Link, redirect } from "@/i18n/routing";
 import { getPost } from "@/lib/post";
 import { renderMarkdownWithToc } from "@/lib/markdown";
 import { TocAside, TocMobile } from "@/components/post/toc";
+import { ViewBeacon } from "@/components/post/view-beacon";
 import { absolute, localePath, ogLocale } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
 import { getCurrentUser } from "@/lib/current-user";
@@ -96,6 +97,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
     <article className="space-y-10">
       <ReadingProgress target="post-body" />
       <CodeCopy target="post-body" />
+      <ViewBeacon postId={post.id} />
       <JsonLd data={jsonLd} />
       <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="size-3.5" /> {t("back")}

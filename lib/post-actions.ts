@@ -5,6 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser as currentUser } from "@/lib/current-user";
 import { db } from "@/lib/db";
 import { live } from "@/lib/posts";
+import { createHmac } from "node:crypto";
+import { headers } from "next/headers";
+import { hit, clientIp, ipBucket } from "@/lib/rate-limit";
 
 const POST_PAGE = "/[locale]/posts/[slug]";
 
@@ -68,4 +71,19 @@ export async function deleteComment(id: string) {
   if (c._count.replies > 0) await db.comment.update({ where: { id }, data: { body: "", deletedAt: new Date() } });
   else await db.comment.delete({ where: { id } });
   revalidatePath(POST_PAGE, "page");
+}
+
+// Conta 1 visualização por leitor/post a cada 6h. A chave do limite é um HMAC (segredo do servidor) de IP+post:
+// nenhum IP fica guardado e a chave não se inverte por força bruta sem o segredo.
+export async function recordView(postId: string): Promise<void> {
+  if (typeof postId !== "string" || postId.length > 40) return;
+  if (/bot|crawl|spider|slurp|preview|headless/i.test((await headers()).get("user-agent") ?? "")) return;
+  if (!(await publishedPost(postId))) return;
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("AUTH_SECRET em falta");
+  const key = createHmac("sha256", secret).update(`${ipBucket(await clientIp())}|${postId}`).digest("base64url");
+  if (!(await hit(`view:${key}`, 1, 6 * 3600)).ok) return;
+  await db.$executeRaw`
+    INSERT INTO "PostViewDay" ("postId", "day", "count") VALUES (${postId}, CURRENT_DATE, 1)
+    ON CONFLICT ("postId", "day") DO UPDATE SET "count" = "PostViewDay"."count" + 1`;
 }

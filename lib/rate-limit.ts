@@ -8,6 +8,15 @@ export async function clientIp() {
   return (h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for"))?.split(",")[0]?.trim() || "unknown";
 }
 
+// IPv6: o cliente controla os 64 bits finais, por isso agrupa pelo prefixo /64. IPv4 fica igual.
+export const ipBucket = (ip: string) => {
+  if (!ip.includes(":") || ip.includes(".")) return ip.replace(/^::ffff:/i, ""); // IPv4 e IPv4 mapeado em IPv6
+  const [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;
+  return full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+};
+
 // Conta uma tentativa na chave. Atômico: um único upsert com lógica de janela no SQL.
 // Retorna se ainda está dentro do limite e em quantos segundos a janela reabre.
 export async function hit(key: string, limit: number, windowSec: number): Promise<{ ok: boolean; retryAfter: number; resetAt: Date }> {

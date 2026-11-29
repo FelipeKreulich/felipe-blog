@@ -36,3 +36,17 @@ export async function getPostCards(locale: string, take?: number, where?: Prisma
     };
   });
 }
+
+// "Mais lidos": top 5 por visualizações nos últimos 30 dias; completa com os mais recentes.
+export async function getMostRead(locale: string, n = 5): Promise<PostCard[]> {
+  const since = new Date(Date.now() - 30 * 864e5);
+  const top = await db.postViewDay.groupBy({
+    by: ["postId"], where: { day: { gte: since } }, _sum: { count: true },
+    orderBy: { _sum: { count: "desc" } }, take: n * 2, // folga: alguns podem não ter tradução neste idioma
+  });
+  const ids = top.map((t) => t.postId);
+  const ranked = (await getPostCards(locale, undefined, { id: { in: ids } })).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)).slice(0, n);
+  if (ranked.length === n) return ranked;
+  const fill = await getPostCards(locale, n - ranked.length, { id: { notIn: ranked.map((p) => p.id) } });
+  return [...ranked, ...fill];
+}

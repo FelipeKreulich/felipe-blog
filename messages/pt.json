@@ -15,7 +15,8 @@
     "empty": "Nenhuma edição publicada ainda. Volte em breve.",
     "readMore": "Ler artigo",
     "minRead": "{n} min de leitura",
-    "seeMore": "Ver mais"
+    "seeMore": "Ver mais",
+    "mostRead": "Mais lidos"
   },
   "archive": {
     "title": "Todas as edições",

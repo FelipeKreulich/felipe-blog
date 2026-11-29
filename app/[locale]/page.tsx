@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/site/json-ld";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { getPostCards } from "@/lib/posts";
+import { getMostRead, getPostCards } from "@/lib/posts";
+import { MostRead } from "@/components/site/most-read";
 import { PostGrid } from "@/components/site/post-grid";
 import { EditorNote } from "@/components/site/editor-note";
 import { Newsletter } from "@/components/site/newsletter";
@@ -23,7 +24,7 @@ export default async function Home({ params, searchParams }: PageProps<"/[locale
   const deleted = (await searchParams).account === "deleted";
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const posts = await getPostCards(locale, 5); // manchete + 3 + 1 para saber se há mais
+  const [posts, mostRead] = await Promise.all([getPostCards(locale, 5), getMostRead(locale)]); // posts: manchete + 3 + 1 para saber se há mais
 
   if (posts.length === 0) {
     return <p className="py-24 text-center font-heading text-3xl italic text-muted-foreground">{t("empty")}</p>;
@@ -66,6 +67,8 @@ export default async function Home({ params, searchParams }: PageProps<"/[locale
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{l.meta}</p>
         </div>
       </article>
+
+      <MostRead posts={mostRead} />
 
       {latest.length > 0 && (
         <section>

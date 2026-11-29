@@ -12,8 +12,9 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "test:smoke": "tsx --test tests/smoke.test.ts",
-    "test:unit": "tsx --test tests/markdown.test.ts",
-    "test:newsletter": "tsx --experimental-test-module-mocks --test tests/newsletter.test.ts"
+    "test:unit": "tsx --test tests/markdown.test.ts tests/ip.test.ts",
+    "test:newsletter": "tsx --experimental-test-module-mocks --test tests/newsletter.test.ts",
+    "test:db": "tsx --experimental-test-module-mocks --test tests/newsletter.test.ts tests/most-read.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
