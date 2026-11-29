@@ -92,7 +92,8 @@ model Post {
   id          String    @id @default(cuid())
   coverImage  String?
   publishedAt DateTime? // null = rascunho
-  newsletterSentAt DateTime? // evita disparar a mesma edição duas vezes
+  newsletterSentAt DateTime? // envio concluído para todos; evita disparar a mesma edição duas vezes
+  newsletterLockedAt DateTime? // envio em curso (trava contra cliques/abas simultâneas; expira em 15 min)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   authorId    String
@@ -102,6 +103,7 @@ model Post {
   tags         Tag[]
   comments     Comment[]
   likes        Like[]
+  deliveries   NewsletterDelivery[]
 
   @@index([publishedAt])
 }
@@ -168,6 +170,19 @@ model Subscriber {
   linkToken   String?   @unique // uso único, só para vincular à conta; expira em linkExpiresAt
   linkExpiresAt DateTime?
   createdAt   DateTime  @default(now())
+  deliveries  NewsletterDelivery[]
+}
+
+// Quem já recebeu cada edição: o reenvio após falha vai só aos que faltam.
+model NewsletterDelivery {
+  postId       String
+  subscriberId String
+  sentAt       DateTime   @default(now())
+  post         Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  subscriber   Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@id([postId, subscriberId])
+  @@index([subscriberId])
 }
 
 // Imagens enviadas pelo admin (capas). Servidas em /media/[id].

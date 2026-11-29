@@ -10,6 +10,8 @@ import { sniffImage } from "@/lib/image";
 import { site } from "@/lib/site";
 import { deleteUserAccount } from "@/lib/account";
 import bcrypt from "bcryptjs";
+import { createHash } from "node:crypto";
+import { hit } from "@/lib/rate-limit";
 
 export type AdminState = { ok?: string; error?: string };
 
@@ -151,55 +153,86 @@ export async function deleteTag(id: string) {
 }
 
 // ---------- newsletter ----------
+type NlPost = { id: string; translations: { locale: string; title: string; excerpt: string; slug: string }[] };
+const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
+
+function editionEmail(post: NlPost, to: { email: string; locale: string; token: string }, subjectPrefix = "") {
+  const t = post.translations.find((x) => x.locale === to.locale) ?? post.translations.find((x) => x.locale === "pt")!;
+  const base = `${site.url}${t.locale === "pt" ? "" : "/en"}`;
+  const read = to.locale === "pt" ? "Ler a edição" : "Read the edition";
+  const unsub = to.locale === "pt" ? "Cancelar assinatura" : "Unsubscribe";
+  return {
+    from: `${site.name} <${process.env.FROM_EMAIL}>`,
+    to: to.email,
+    subject: subjectPrefix + t.title,
+    // RFC 8058: cancelamento em um clique via POST; o link no corpo leva à página com botão
+    headers: {
+      "List-Unsubscribe": `<${site.url}/api/newsletter/unsubscribe?token=${encodeURIComponent(to.token)}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+    html: `<div style="font-family:Georgia,serif;max-width:560px;margin:auto;color:#2b2a28;background:#f3eee3;padding:32px">
+        <p style="font-family:monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a8341f;margin:0">${site.name}</p>
+        <h1 style="font-weight:normal;font-size:30px;line-height:1.1;margin:12px 0">${esc(t.title)}</h1>
+        <p style="font-size:16px;line-height:1.6;color:#6b665c">${esc(t.excerpt)}</p>
+        <p style="margin:28px 0"><a href="${base}/posts/${t.slug}" style="background:#2b2a28;color:#f3eee3;padding:12px 20px;text-decoration:none;font-family:monospace;text-transform:uppercase;font-size:12px;letter-spacing:1px">${read}</a></p>
+        <p style="font-size:12px;color:#6b665c"><a href="${base}/newsletter/unsubscribe?token=${encodeURIComponent(to.token)}" style="color:#6b665c">${unsub}</a></p></div>`,
+  };
+}
+
+// Envio de teste: SÓ para o e-mail do admin com sessão (nunca um destinatário vindo do cliente).
+export async function sendNewsletterTest(postId: string): Promise<AdminState> {
+  const admin = await requireAdmin();
+  if (!(await hit(`nl:test:${admin.id}`, 5, 3600)).ok) return { error: "Limite de testes atingido (5/hora)." };
+  const post = await db.post.findUnique({ where: { id: postId }, include: { translations: true } });
+  if (!post?.translations.length) return { error: "Post não encontrado." };
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send(
+    editionEmail(post, { email: admin.email, locale: "pt", token: "teste" }, "[TESTE] "),
+  );
+  return error ? { error: `Falha no teste: ${error.message}` } : { ok: `Teste enviado para ${admin.email}.` };
+}
+
+const LOCK_MS = 15 * 60_000;
+
+// Envia (ou retoma) a edição para os assinantes confirmados que ainda não a receberam.
 export async function sendNewsletter(postId: string): Promise<AdminState> {
   await requireAdmin();
   const post = await db.post.findUnique({ where: { id: postId }, include: { translations: true } });
   if (!post?.publishedAt) return { error: "Só é possível enviar posts publicados." };
   if (post.newsletterSentAt) return { error: "Esta edição já foi enviada." };
 
-  // Marca antes de enviar: se dois cliques chegarem juntos, só um passa.
-  const claimed = await db.post.updateMany({ where: { id: postId, newsletterSentAt: null }, data: { newsletterSentAt: new Date() } });
-  if (claimed.count === 0) return { error: "Esta edição já foi enviada." };
-
-  const subs = await db.subscriber.findMany({ where: { confirmedAt: { not: null } } });
-  if (subs.length === 0) return { ok: "Nenhum assinante confirmado ainda." };
-
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const tr = (l: string) => post.translations.find((t) => t.locale === l) ?? post.translations.find((t) => t.locale === "pt")!;
-  const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
-  const emails = subs.map((s) => {
-    const t = tr(s.locale);
-    const base = `${site.url}${t.locale === "pt" ? "" : "/en"}`;
-    const read = s.locale === "pt" ? "Ler a edição" : "Read the edition";
-    const unsub = s.locale === "pt" ? "Cancelar assinatura" : "Unsubscribe";
-    return {
-      from: `${site.name} <${process.env.FROM_EMAIL}>`,
-      to: s.email,
-      subject: t.title,
-      // RFC 8058: cancelamento em um clique via POST; o link no corpo leva à página com botão
-      headers: {
-        "List-Unsubscribe": `<${site.url}/api/newsletter/unsubscribe?token=${encodeURIComponent(s.token)}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
-      html: `<div style="font-family:Georgia,serif;max-width:560px;margin:auto;color:#2b2a28;background:#f3eee3;padding:32px">
-        <p style="font-family:monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#a8341f;margin:0">${site.name}</p>
-        <h1 style="font-weight:normal;font-size:30px;line-height:1.1;margin:12px 0">${esc(t.title)}</h1>
-        <p style="font-size:16px;line-height:1.6;color:#6b665c">${esc(t.excerpt)}</p>
-        <p style="margin:28px 0"><a href="${base}/posts/${t.slug}" style="background:#2b2a28;color:#f3eee3;padding:12px 20px;text-decoration:none;font-family:monospace;text-transform:uppercase;font-size:12px;letter-spacing:1px">${read}</a></p>
-        <p style="font-size:12px;color:#6b665c"><a href="${base}/newsletter/unsubscribe?token=${encodeURIComponent(s.token)}" style="color:#6b665c">${unsub}</a></p></div>`,
-    };
+  // Trava antes de enviar: se dois cliques chegarem juntos, só um passa. Expira se o processo morrer a meio.
+  const lockedAt = new Date();
+  const claimed = await db.post.updateMany({
+    where: { id: postId, newsletterSentAt: null, OR: [{ newsletterLockedAt: null }, { newsletterLockedAt: { lt: new Date(Date.now() - LOCK_MS) } }] },
+    data: { newsletterLockedAt: lockedAt },
   });
+  if (claimed.count === 0) return { error: "Já há um envio desta edição em curso." };
 
   let sent = 0;
-  for (let i = 0; i < emails.length; i += 100) {
-    const { error } = await resend.batch.send(emails.slice(i, i + 100));
-    if (error) {
-      if (sent === 0) await db.post.update({ where: { id: postId }, data: { newsletterSentAt: null } }); // nada saiu: libera reenvio
-      return { error: `Falha no envio após ${sent} e-mails: ${error.message}` };
+  try {
+    const subs = await db.subscriber.findMany({
+      where: { confirmedAt: { not: null }, deliveries: { none: { postId } } },
+      orderBy: { id: "asc" },
+    });
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    for (let i = 0; i < subs.length; i += 100) {
+      const batch = subs.slice(i, i + 100);
+      // Mesma chave para o mesmo lote: se o processo cair entre o envio e o registo, o Resend
+      // não repete o envio na retoma (janela de 24h do Resend).
+      // shortcut: só protege se o lote for idêntico na retoma (novos/removidos assinantes mudam a chave), e só por 24h; para garantia total, registar entregas antes do envio com estado "pendente".
+      const key = `nl-${postId}-${createHash("sha256").update(batch.map((s) => s.id).join(",")).digest("hex").slice(0, 32)}`;
+      const { error } = await resend.batch.send(batch.map((s) => editionEmail(post, s)), { idempotencyKey: key });
+      if (error) return { error: `Falha após ${sent} e-mail(s): ${error.message}. Pode retomar: só os que faltam recebem.` };
+      await db.newsletterDelivery.createMany({ data: batch.map((s) => ({ postId, subscriberId: s.id })), skipDuplicates: true });
+      sent += batch.length;
     }
-    sent += Math.min(100, emails.length - i);
+    await db.post.update({ where: { id: postId }, data: { newsletterSentAt: new Date() } });
+    return { ok: sent ? `Enviado para ${sent} assinante(s).` : "Nenhum assinante por enviar." };
+  } finally {
+    // só liberta a trava se ainda for nossa (pode ter expirado e sido tomada por outro envio)
+    await db.post.updateMany({ where: { id: postId, newsletterLockedAt: lockedAt }, data: { newsletterLockedAt: null } });
+    revalidatePath("/[locale]/admin", "layout");
   }
-  return { ok: `Enviado para ${sent} assinante(s).` };
 }
 
 // ---------- páginas institucionais ----------

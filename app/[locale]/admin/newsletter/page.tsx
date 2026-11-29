@@ -1,8 +1,6 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { sendNewsletter } from "@/lib/admin-actions";
-import { ActionButton } from "@/components/admin/action-button";
-import { Badge, btnAccent } from "@/components/admin/ui";
+import { NewsletterControls } from "@/components/admin/newsletter-controls";
 
 export default async function AdminNewsletter() {
   await requireAdmin(); // não depender só do layout: página e layout renderizam em paralelo
@@ -13,7 +11,7 @@ export default async function AdminNewsletter() {
       where: { publishedAt: { not: null } },
       orderBy: { publishedAt: "desc" },
       take: 20,
-      include: { translations: { where: { locale: "pt" }, select: { title: true } } },
+      include: { translations: { where: { locale: "pt" }, select: { title: true } }, _count: { select: { deliveries: true } } },
     }),
   ]);
   const fmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
@@ -41,12 +39,8 @@ export default async function AdminNewsletter() {
               <p className="font-heading text-2xl leading-tight">{p.translations[0]?.title}</p>
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Publicado em {fmt.format(p.publishedAt!)}</p>
             </div>
-            {p.newsletterSentAt
-              ? <Badge>Enviado em {fmt.format(p.newsletterSentAt)}</Badge>
-              : <ActionButton action={sendNewsletter.bind(null, p.id)} className={btnAccent}
-                  confirm={`Enviar "${p.translations[0]?.title}" para ${confirmed} assinante(s)? Não dá para desfazer.`}>
-                  Enviar edição
-                </ActionButton>}
+            <NewsletterControls confirmed={confirmed}
+              post={{ id: p.id, title: p.translations[0]?.title ?? "", newsletterSentAt: p.newsletterSentAt, delivered: p._count.deliveries }} />
           </li>
         ))}
       </ul>
