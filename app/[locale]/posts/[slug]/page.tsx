@@ -101,7 +101,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
 
       <header lang={fallbackLocale ?? undefined} className="mx-auto max-w-3xl space-y-6 text-center">
         <div className="flex flex-wrap justify-center gap-3 font-mono text-[11px] uppercase tracking-wider text-accent">
-          {post.tags.map((tag) => <span key={tag.id}>{locale === "pt" ? tag.namePt : tag.nameEn}</span>)}
+          {post.tags.map((tag) => <Link key={tag.id} href={`/tags/${tag.slug}`} className="underline-offset-4 hover:underline">{locale === "pt" ? tag.namePt : tag.nameEn}</Link>)}
         </div>
         <h1 className="text-5xl leading-[1.02] text-balance sm:text-7xl">{tr.title}</h1>
         <p className="text-xl leading-relaxed text-pretty text-muted-foreground">{tr.excerpt}</p>

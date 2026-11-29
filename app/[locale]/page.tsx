@@ -57,10 +57,10 @@ export default async function Home({ params, searchParams }: PageProps<"/[locale
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
           </Link>
         )}
-        <Link href={l.href} className="space-y-4">
-          {l.tag && <span className="font-mono text-[11px] uppercase tracking-wider text-accent">{l.tag}</span>}
-          <h1 className="text-5xl leading-[1.02] text-balance sm:text-7xl decoration-accent decoration-2 underline-offset-8 group-hover:underline">{l.title}</h1>
-        </Link>
+        <div className="space-y-4">
+          {l.tag && l.tagSlug && <Link href={`/tags/${l.tagSlug}`} className="font-mono text-[11px] uppercase tracking-wider text-accent underline-offset-4 hover:underline">{l.tag}</Link>}
+          <h1 className="text-5xl leading-[1.02] text-balance sm:text-7xl"><Link href={l.href} className="decoration-accent decoration-2 underline-offset-8 group-hover:underline">{l.title}</Link></h1>
+        </div>
         <div className="flex flex-col justify-end gap-4 md:border-l md:pl-10">
           <p className="text-lg leading-relaxed text-muted-foreground text-pretty">{l.excerpt}</p>
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{l.meta}</p>

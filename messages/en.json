@@ -221,5 +221,11 @@
     "on": "Share on {name}",
     "email": "Send by email",
     "more": "More options"
+  },
+  "tags": {
+    "kicker": "Section",
+    "count": "{n, plural, one {# article} other {# articles}}",
+    "empty": "No articles in this section yet.",
+    "description": "Articles about {name} on The Commit Times."
   }
 }

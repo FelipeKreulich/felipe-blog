@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import type { Locale, Prisma } from "@prisma/client";
 
 export type PostCard = {
-  id: string; href: string; cover: string | null; title: string; excerpt: string; meta: string; tag: string | null;
+  id: string; href: string; cover: string | null; title: string; excerpt: string; meta: string; tag: string | null; tagSlug: string | null;
 };
 
 export const readMinutes = (md: string) => Math.max(1, Math.ceil(md.trim().split(/\s+/).length / 200));
@@ -29,6 +29,7 @@ export async function getPostCards(locale: string, take?: number, where?: Prisma
       excerpt: tr.excerpt,
       meta: `${fmt.format(p.publishedAt!)} · ${t("minRead", { n: readMinutes(tr.content) })}`,
       tag: tag ? (locale === "pt" ? tag.namePt : tag.nameEn) : null,
+      tagSlug: tag?.slug ?? null,
     };
   });
 }
