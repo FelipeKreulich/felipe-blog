@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// Progresso de leitura do <article> alvo (não da página): barra fixa de 2px, decorativa.
+// Progresso de leitura do <article> alvo (não da página): barra fixa de 4px, decorativa.
 export function ReadingProgress({ target }: { target: string }) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function ReadingProgress({ target }: { target: string }) {
     return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
   }, [target]);
   return (
-    <div ref={bar} aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-accent transition-transform duration-100 ease-linear motion-reduce:transition-none" />
+    <div ref={bar} aria-hidden="true" style={{ transform: "scaleX(0)" }}
+      className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-accent transition-transform duration-100 ease-linear motion-reduce:transition-none" />
   );
 }
