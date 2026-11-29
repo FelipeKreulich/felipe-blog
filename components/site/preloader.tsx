@@ -20,13 +20,13 @@ export function Preloader() {
 
   if (done) return null;
   return (
-    <div aria-hidden className="preloader fixed inset-0 z-50 grid place-items-center bg-background">
+    <div aria-hidden className="preloader fixed inset-x-0 top-0 z-50 grid h-dvh place-items-center bg-background">
       <div className="w-[min(80vw,520px)] space-y-6">
         <Logo className="preloader-logo w-full text-foreground" />
         <div className="h-px w-full overflow-hidden bg-border">
           <div className="preloader-bar h-full bg-accent" />
         </div>
-        <p className="preloader-meta text-center font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+        <p className="preloader-meta whitespace-nowrap pl-[0.18em] text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:pl-[0.3em] sm:tracking-[0.3em]">
           git commit -m &quot;today&apos;s edition&quot;
         </p>
       </div>
