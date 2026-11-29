@@ -41,9 +41,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       siteName: "The Commit Times",
       locale: ogLocale(locale),
       alternateLocale: [ogLocale(locale === "pt" ? "en" : "pt")],
-      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "The Commit Times" }],
     },
-    twitter: { card: "summary_large_image", images: ["/og.jpg"] },
+    twitter: { card: "summary_large_image" }, // imagem: opengraph-image.tsx
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   };
 }

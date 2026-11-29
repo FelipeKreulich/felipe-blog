@@ -28,6 +28,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // fontes das imagens OG são lidas com readFile: garantir que vão no bundle serverless
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/fonts/**/*"] },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

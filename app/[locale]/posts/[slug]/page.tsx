@@ -26,17 +26,16 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/posts/[s
   const languages = Object.fromEntries(others.map((o) => [o.locale === "pt" ? "pt-BR" : "en", localePath(o.locale, `/posts/${o.slug}`)]));
   const ownLocale = r.fallbackLocale ?? locale;
   const canonical = localePath(ownLocale, `/posts/${r.tr.slug}`);
-  const images = r.post.coverImage ? [{ url: r.post.coverImage, alt: r.tr.title }] : undefined;
   return {
     title: r.tr.title,
     description: r.tr.excerpt,
     alternates: { canonical, languages: { ...languages, "x-default": languages["pt-BR"] ?? canonical } },
     openGraph: {
-      type: "article", title: r.tr.title, description: r.tr.excerpt, url: canonical, locale: ogLocale(ownLocale), images,
+      type: "article", title: r.tr.title, description: r.tr.excerpt, url: canonical, locale: ogLocale(ownLocale),
       publishedTime: r.post.publishedAt?.toISOString(), modifiedTime: r.post.updatedAt.toISOString(),
       authors: ["Felipe Kreulich"], tags: r.post.tags.map((tg) => (ownLocale === "pt" ? tg.namePt : tg.nameEn)),
     },
-    twitter: { card: "summary_large_image", title: r.tr.title, description: r.tr.excerpt, images: r.post.coverImage ? [r.post.coverImage] : undefined },
+    twitter: { card: "summary_large_image", title: r.tr.title, description: r.tr.excerpt },
   };
 }
 
