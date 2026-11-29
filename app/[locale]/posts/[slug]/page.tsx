@@ -12,6 +12,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { db } from "@/lib/db";
 import { LikeButton } from "@/components/post/like-button";
 import { Comments } from "@/components/post/comments";
+import { Share } from "@/components/post/share";
 
 export const revalidate = 60;
 
@@ -94,6 +95,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
         <p className="border-y py-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("by")} Felipe Kreulich · {date} · {th("minRead", { n: minutes })}
         </p>
+        <div className="flex justify-center"><Share path={`/posts/${tr.slug}`} title={tr.title} /></div>
       </header>
 
       {post.coverImage && (
@@ -110,6 +112,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
             {t("stats", { likes: post._count.likes, comments: post._count.comments })}
           </a>
         </div>
+        <div className="border-b py-6"><Share path={`/posts/${tr.slug}`} title={tr.title} /></div>
         <div className="mt-16">
           <Comments postId={post.id} path={`/posts/${tr.slug}`} />
         </div>

@@ -74,7 +74,7 @@
     "support": "Apoie",
     "supportBody": "Gostou do conteúdo? Um café ajuda a manter as edições saindo.",
     "coffee": "Me pague um café",
-    "printed": "Impresso com <heart></heart> em Next.js",
+    "printed": "Impresso com <heart></heart> por Felipe Kreulich",
     "legal": "Legal",
     "terms": "Termos",
     "privacy": "Privacidade",
@@ -209,5 +209,15 @@
     "body": "Usamos apenas cookies essenciais: um para manter você conectado e outro para lembrar o idioma. Nada de rastreamento ou anúncios. Detalhes na <link>política de privacidade</link>.",
     "essential": "Apenas essenciais",
     "accept": "Aceitar todos"
+  },
+  "share": {
+    "title": "Compartilhar",
+    "short": "Compartilhar",
+    "label": "Compartilhar “{title}”",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "on": "Compartilhar no {name}",
+    "email": "Enviar por e-mail",
+    "more": "Mais opções"
   }
 }
