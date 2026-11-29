@@ -16,6 +16,7 @@ import { Share } from "@/components/post/share";
 import { getPostCards, readMinutes } from "@/lib/posts";
 import { PostList } from "@/components/post/post-list";
 import { Newsletter } from "@/components/site/newsletter";
+import { ReadingProgress } from "@/components/post/reading-progress";
 
 export const revalidate = 60;
 
@@ -90,6 +91,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
   };
   return (
     <article className="space-y-10">
+      <ReadingProgress target="post-body" />
       <JsonLd data={jsonLd} />
       <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="size-3.5" /> {t("back")}
@@ -117,7 +119,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
         </div>
       )}
 
-      <div lang={fallbackLocale ?? undefined} className="article prose prose-lg mx-auto max-w-[68ch]" dangerouslySetInnerHTML={{ __html: html }} />
+      <div id="post-body" lang={fallbackLocale ?? undefined} className="article prose prose-lg mx-auto max-w-[68ch]" dangerouslySetInnerHTML={{ __html: html }} />
       <footer className="mx-auto mt-16 max-w-[68ch] text-lg">
         <div className="flex flex-wrap items-center justify-between gap-4 border-y py-6">
           <LikeButton postId={post.id} liked={liked} count={post._count.likes} signedIn={!!me} />
