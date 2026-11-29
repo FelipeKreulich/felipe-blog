@@ -17,6 +17,7 @@ import { getPostCards, readMinutes } from "@/lib/posts";
 import { PostList } from "@/components/post/post-list";
 import { Newsletter } from "@/components/site/newsletter";
 import { ReadingProgress } from "@/components/post/reading-progress";
+import { CodeCopy } from "@/components/post/code-copy";
 
 export const revalidate = 60;
 
@@ -92,6 +93,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
   return (
     <article className="space-y-10">
       <ReadingProgress target="post-body" />
+      <CodeCopy target="post-body" />
       <JsonLd data={jsonLd} />
       <Link href="/" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="size-3.5" /> {t("back")}

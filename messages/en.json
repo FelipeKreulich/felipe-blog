@@ -235,5 +235,11 @@
     "results": "{n, plural, =0 {No results} one {# result} other {# results}}",
     "empty": "Nothing found for “{q}”.",
     "tooShort": "Type at least 2 characters."
+  },
+  "code": {
+    "label": "Copy code",
+    "copy": "Copy",
+    "copied": "Copied ✓",
+    "error": "Error"
   }
 }
