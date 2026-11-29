@@ -86,7 +86,9 @@
     "by": "Por",
     "stats": "{likes, plural, =0 {Nenhuma curtida} one {# curtida} other {# curtidas}} · {comments, plural, =0 {nenhum comentário} one {# comentário} other {# comentários}}",
     "onlyIn": "Este artigo está disponível apenas em inglês.",
-    "related": "Leia também"
+    "related": "Leia também",
+    "toc": "Neste artigo",
+    "tocLabel": "Índice"
   },
   "auth": {
     "name": "Nome",

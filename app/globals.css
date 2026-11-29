@@ -180,6 +180,7 @@ html[data-preload] { overflow: hidden; }
 }
 .article h2, .article h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.01em; }
 .article h2 { font-size: 2.1em; }
+.article h2[id], .article h3[id] { scroll-margin-top: 96px; }
 .article > p:first-of-type::first-letter {
   float: left; font-family: var(--font-serif); font-size: 4.4em; line-height: 0.8;
   padding: 0.08em 0.12em 0 0; color: var(--accent);

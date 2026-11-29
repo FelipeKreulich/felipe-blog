@@ -5,7 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { Link, redirect } from "@/i18n/routing";
 import { getPost } from "@/lib/post";
-import { renderMarkdown } from "@/lib/markdown";
+import { renderMarkdownWithToc } from "@/lib/markdown";
+import { TocAside, TocMobile } from "@/components/post/toc";
 import { absolute, localePath, ogLocale } from "@/lib/seo";
 import { JsonLd } from "@/components/site/json-ld";
 import { getCurrentUser } from "@/lib/current-user";
@@ -62,8 +63,8 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
   const t = await getTranslations("post");
   const th = await getTranslations("home");
   const me = await getCurrentUser();
-  const [html, liked, related, subscribed] = await Promise.all([
-    renderMarkdown(tr.content),
+  const [{ html, toc: tocAll }, liked, related, subscribed] = await Promise.all([
+    renderMarkdownWithToc(tr.content),
     me ? db.like.findUnique({ where: { postId_userId: { postId: post.id, userId: me.id } } }).then(Boolean) : false,
     getRelated(locale, post.id, post.tags.map((tg) => tg.id)),
     // só esconde com vínculo comprovado à conta (mesma regra do perfil)
@@ -90,6 +91,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
     author: { "@type": "Person", name: "Felipe Kreulich", url: absolute("/") },
     publisher: { "@type": "Organization", name: "The Commit Times", logo: { "@type": "ImageObject", url: absolute("/brand/logo.svg") } },
   };
+  const toc = tocAll.length >= 3 ? tocAll : null; // spec: só com 3+ h2/h3
   return (
     <article className="space-y-10">
       <ReadingProgress target="post-body" />
@@ -112,6 +114,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
         <p className="border-y py-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("by")} Felipe Kreulich · {date} · {th("minRead", { n: minutes })}
         </p>
+        {toc && <TocMobile items={toc} />}
         <div className="flex justify-center"><Share path={`/posts/${tr.slug}`} title={tr.title} /></div>
       </header>
 
@@ -121,7 +124,10 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
         </div>
       )}
 
-      <div id="post-body" lang={fallbackLocale ?? undefined} className="article prose prose-lg mx-auto max-w-[68ch]" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className={toc ? "min-[1280px]:grid min-[1280px]:grid-cols-[1fr_minmax(0,68ch)_1fr] min-[1280px]:gap-12" : undefined}>
+        <div id="post-body" lang={fallbackLocale ?? undefined} className="article prose prose-lg mx-auto max-w-[68ch] min-[1280px]:col-start-2 min-[1280px]:w-full" dangerouslySetInnerHTML={{ __html: html }} />
+        {toc && <TocAside items={toc} />}
+      </div>
       <footer className="mx-auto mt-16 max-w-[68ch] text-lg">
         <div className="flex flex-wrap items-center justify-between gap-4 border-y py-6">
           <LikeButton postId={post.id} liked={liked} count={post._count.likes} signedIn={!!me} />
