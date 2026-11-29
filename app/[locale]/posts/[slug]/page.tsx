@@ -15,6 +15,7 @@ import { Comments } from "@/components/post/comments";
 import { Share } from "@/components/post/share";
 import { getPostCards, readMinutes } from "@/lib/posts";
 import { PostList } from "@/components/post/post-list";
+import { Newsletter } from "@/components/site/newsletter";
 
 export const revalidate = 60;
 
@@ -59,10 +60,12 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
   const t = await getTranslations("post");
   const th = await getTranslations("home");
   const me = await getCurrentUser();
-  const [html, liked, related] = await Promise.all([
+  const [html, liked, related, subscribed] = await Promise.all([
     renderMarkdown(tr.content),
     me ? db.like.findUnique({ where: { postId_userId: { postId: post.id, userId: me.id } } }).then(Boolean) : false,
     getRelated(locale, post.id, post.tags.map((tg) => tg.id)),
+    // só esconde com vínculo comprovado à conta (mesma regra do perfil)
+    me ? db.subscriber.findUnique({ where: { userId: me.id }, select: { id: true } }).then(Boolean) : false,
   ]);
   const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { dateStyle: "long" }).format(post.publishedAt!);
   const minutes = readMinutes(tr.content);
@@ -129,6 +132,7 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
             <PostList posts={related} />
           </section>
         )}
+        {!subscribed && <div className="mt-16"><Newsletter inline /></div>}
         <div className="mt-16">
           <Comments postId={post.id} path={`/posts/${tr.slug}`} />
         </div>

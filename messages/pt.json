@@ -63,7 +63,8 @@
     "confirmCta": "Confirmar assinatura",
     "unsubCta": "Cancelar assinatura",
     "confirmPrompt": "Clique abaixo para confirmar sua assinatura.",
-    "unsubPrompt": "Clique abaixo para deixar de receber nossos e-mails."
+    "unsubPrompt": "Clique abaixo para deixar de receber nossos e-mails.",
+    "inlineTitle": "Receba a próxima edição"
   },
   "footer": {
     "about": "Notícias de tecnologia, notas de estudo e ensaios — escritos com carinho por quem ama entender como as coisas funcionam.",
