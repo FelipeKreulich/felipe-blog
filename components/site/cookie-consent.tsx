@@ -5,8 +5,7 @@ import { Cookie } from "lucide-react";
 import { Link } from "@/i18n/routing";
 
 // Consentimento guardado no cookie "cookie-consent" ("all" | "essential"), 1 ano.
-// Hoje o site só usa cookies essenciais (login, idioma); qualquer script opcional futuro
-// (analytics etc.) deve checar hasConsent() antes de rodar.
+// Scripts opcionais (ex.: Vercel Analytics) só correm com hasConsent().
 const NAME = "cookie-consent";
 const OPEN_EVENT = "cookie-consent:open";
 
@@ -14,13 +13,20 @@ export const getConsent = () =>
   typeof document === "undefined" ? null : (document.cookie.match(/(?:^|; )cookie-consent=(all|essential)/)?.[1] ?? null);
 export const hasConsent = () => getConsent() === "all";
 
+// Vercel Analytics sem pacote: script do próprio domínio (CSP 'self'), só no deploy de produção da Vercel (não em previews).
+function loadAnalytics() {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" || !hasConsent() || document.getElementById("va")) return;
+  const s = Object.assign(document.createElement("script"), { id: "va", src: "/_vercel/insights/script.js", defer: true });
+  document.head.appendChild(s);
+}
+
 export function CookieConsent() {
   const t = useTranslations("cookies");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     // cookie só existe no cliente: decide no próximo frame (evita mismatch de hidratação)
-    const raf = requestAnimationFrame(() => { if (!getConsent()) setOpen(true); });
+    const raf = requestAnimationFrame(() => { if (!getConsent()) setOpen(true); else loadAnalytics(); });
     const reopen = () => setOpen(true);
     window.addEventListener(OPEN_EVENT, reopen);
     return () => { cancelAnimationFrame(raf); window.removeEventListener(OPEN_EVENT, reopen); };
@@ -29,6 +35,7 @@ export function CookieConsent() {
   const choose = (v: "all" | "essential") => {
     document.cookie = `${NAME}=${v}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     setOpen(false);
+    loadAnalytics(); // retirar o consentimento só tem efeito no próximo carregamento
   };
 
   if (!open) return null;

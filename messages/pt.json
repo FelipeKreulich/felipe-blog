@@ -207,7 +207,7 @@
     "kicker": "Aviso aos leitores",
     "edition": "Cookies",
     "title": "Uma nota sobre cookies.",
-    "body": "Usamos apenas cookies essenciais: um para manter você conectado e outro para lembrar o idioma. Nada de rastreamento ou anúncios. Detalhes na <link>política de privacidade</link>.",
+    "body": "Cookies essenciais mantêm você conectado e lembram o idioma. Se aceitar todos, também medimos visitas de forma anônima com o Vercel Web Analytics, sem cookies nem anúncios. Detalhes na <link>política de privacidade</link>.",
     "essential": "Apenas essenciais",
     "accept": "Aceitar todos"
   },

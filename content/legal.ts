@@ -13,7 +13,8 @@ O responsável pelo tratamento dos dados é Felipe Kreulich. Para qualquer quest
 
 ## Que dados tratamos
 
-- **Leitura do site:** nenhum dado pessoal é recolhido para ler os artigos. Não usamos analytics, pixels de anúncios nem ferramentas de rastreamento de terceiros.
+- **Leitura do site:** nenhum dado pessoal é recolhido para ler os artigos. Não usamos pixels de anúncios nem rastreamento entre sites.
+- **Estatísticas de visitas (opcional):** só se você escolher "Aceitar todos" no aviso de cookies, usamos o Vercel Web Analytics, que conta visitas de forma agregada e anônima, sem cookies e sem identificar você. A base legal é o seu consentimento, que pode retirar a qualquer momento em "Cookies", no rodapé.
 - **Conta de leitor (opcional):** nome, e-mail e senha (guardada apenas como hash bcrypt, nunca em texto). Opcionalmente, uma foto de perfil que você envia.
 - **Participação:** os comentários que você escreve e os artigos que você curte.
 - **Newsletter (opcional):** e-mail, idioma preferido e um código para confirmar e cancelar a assinatura.
@@ -85,7 +86,8 @@ The data controller is Felipe Kreulich. For any privacy question, write to **con
 
 ## What data we process
 
-- **Reading the site:** no personal data is collected to read articles. We use no analytics, ad pixels or third-party tracking tools.
+- **Reading the site:** no personal data is collected to read articles. We use no ad pixels or cross-site tracking.
+- **Visit statistics (optional):** only if you choose "Accept all" in the cookie notice, we use Vercel Web Analytics, which counts visits in aggregate and anonymously, without cookies and without identifying you. The legal basis is your consent, which you can withdraw at any time via "Cookies" in the footer.
 - **Reader account (optional):** name, email and password (stored only as a bcrypt hash, never in plain text). Optionally, a profile photo you upload.
 - **Participation:** the comments you write and the articles you like.
 - **Newsletter (optional):** email, preferred language and a code used to confirm and cancel the subscription.

@@ -207,7 +207,7 @@
     "kicker": "Notice to readers",
     "edition": "Cookies",
     "title": "A note on cookies.",
-    "body": "We only use essential cookies: one to keep you signed in and one to remember your language. No tracking or ads. Details in our <link>privacy policy</link>.",
+    "body": "Essential cookies keep you signed in and remember your language. If you accept all, we also count visits anonymously with Vercel Web Analytics, with no cookies or ads. Details in the <link>privacy policy</link>.",
     "essential": "Essential only",
     "accept": "Accept all"
   },
