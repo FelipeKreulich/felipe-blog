@@ -190,7 +190,7 @@ html[data-preload] { overflow: hidden; }
 /* Nada no corpo do post pode alargar a página no mobile: URLs/palavras longas quebram,
    tabelas e código rolam dentro do próprio bloco, media encolhe. */
 .article { overflow-wrap: anywhere; min-width: 0; }
-.article pre, .article code { overflow-wrap: normal; }
+.article pre, .article pre code { overflow-wrap: normal; }
 .article table { display: block; overflow-x: auto; max-width: 100%; }
 .article img, .article video, .article iframe { max-width: 100%; height: auto; }
 .article code[data-theme] span { color: var(--shiki-light); }
