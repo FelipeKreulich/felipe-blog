@@ -10,13 +10,14 @@ export default async function AdminPosts() {
     orderBy: [{ publishedAt: { sort: "desc", nulls: "first" } }, { updatedAt: "desc" }],
     include: { translations: { select: { locale: true, title: true } }, _count: { select: { likes: true, comments: true } } },
   });
+  const now = new Date();
   const fmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          {posts.length} posts · {posts.filter((p) => p.publishedAt).length} publicados
+          {posts.length} posts · {posts.filter((p) => p.publishedAt && p.publishedAt <= now).length} publicados
         </p>
         <Link href="/admin/posts/new" className={btnSolid}><Plus className="size-3.5" /> Novo post</Link>
       </div>
@@ -30,7 +31,7 @@ export default async function AdminPosts() {
                 <div className="space-y-1">
                   <p className="font-heading text-2xl leading-tight">{pt?.title ?? "(sem título)"}</p>
                   <div className="flex flex-wrap gap-2">
-                    {p.publishedAt ? <Badge tone="solid">Publicado · {fmt.format(p.publishedAt)}</Badge> : <Badge tone="accent">Rascunho</Badge>}
+                    {!p.publishedAt ? <Badge tone="accent">Rascunho</Badge> : p.publishedAt > now ? <Badge>Agendado · {fmt.format(p.publishedAt)}</Badge> : <Badge tone="solid">Publicado · {fmt.format(p.publishedAt)}</Badge>}
                     <Badge>PT{hasEn ? " · EN" : ""}</Badge>
                     {p.newsletterSentAt && <Badge>Newsletter enviada</Badge>}
                   </div>

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { live } from "@/lib/posts";
 import { site } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -8,7 +9,7 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&g
 // RSS em português (idioma padrão). /feed.xml
 export async function GET() {
   const posts = await db.post.findMany({
-    where: { publishedAt: { not: null }, translations: { some: { locale: "pt" } } },
+    where: { publishedAt: live(), translations: { some: { locale: "pt" } } },
     orderBy: { publishedAt: "desc" },
     take: 30,
     include: { translations: { where: { locale: "pt" } } },

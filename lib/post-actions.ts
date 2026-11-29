@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser as currentUser } from "@/lib/current-user";
 import { db } from "@/lib/db";
+import { live } from "@/lib/posts";
 
 const POST_PAGE = "/[locale]/posts/[slug]";
 
@@ -23,7 +24,7 @@ export async function toggleLike(postId: string): Promise<{ liked: boolean; coun
 
 // Só posts existentes e publicados aceitam curtida/comentário (id ruim daria 500 pela FK; rascunho não é público).
 const publishedPost = (id: string) =>
-  db.post.findFirst({ where: { id, publishedAt: { not: null } }, select: { id: true } });
+  db.post.findFirst({ where: { id, publishedAt: live() }, select: { id: true } });
 
 export type CommentState = { error?: string; ok?: number };
 

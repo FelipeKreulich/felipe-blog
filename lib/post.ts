@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { live } from "@/lib/posts";
 import type { Locale } from "@prisma/client";
 
 // Post publicado por slug no idioma.
@@ -11,10 +12,10 @@ export const getPost = cache(async (locale: string, slug: string) => {
     where: { locale_slug: { locale: locale as Locale, slug } },
     include: { post: { include: { tags: true, _count: { select: { likes: true, comments: true } } } } },
   });
-  if (tr?.post.publishedAt) return { tr, post: tr.post, fallbackLocale: null };
+  if (tr?.post.publishedAt && tr.post.publishedAt <= new Date()) return { tr, post: tr.post, fallbackLocale: null };
 
   const other = await db.postTranslation.findFirst({
-    where: { slug, post: { publishedAt: { not: null } } },
+    where: { slug, post: { publishedAt: live() } },
     include: {
       post: { include: { tags: true, _count: { select: { likes: true, comments: true } }, translations: { where: { locale: locale as Locale }, select: { slug: true } } } },
     },

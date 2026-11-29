@@ -28,7 +28,8 @@ const postSchema = z.object({
   id: z.string().optional(),
   coverImage: z.string().max(300).optional(),
   tags: z.array(z.string()).max(10),
-  intent: z.enum(["draft", "publish", "save"]),
+  intent: z.enum(["draft", "publish", "save", "schedule"]),
+  publishAt: z.iso.datetime().optional(),
   pt: lang,
   en: lang.partial().optional(),
 });
@@ -45,6 +46,7 @@ function readPost(form: FormData) {
     coverImage: (form.get("coverImage") as string) || undefined,
     tags: form.getAll("tags").map(String),
     intent: form.get("intent"),
+    publishAt: (form.get("publishAt") as string) || undefined,
     pt: l("pt"),
     en,
   };
@@ -57,7 +59,11 @@ export async function savePost(_: AdminState, form: FormData): Promise<AdminStat
     const i = parsed.error.issues[0];
     return { error: `Campo inválido: ${i.path.join(".")} ${i.message ? `(${i.message})` : ""}` };
   }
-  const { id, coverImage, tags, intent, pt, en } = parsed.data;
+  const { id, coverImage, tags, intent, publishAt, pt, en } = parsed.data;
+  const now = new Date();
+  const scheduleAt = publishAt ? new Date(publishAt) : null;
+  if (intent === "schedule" && (!scheduleAt || scheduleAt <= now || scheduleAt.getTime() - now.getTime() > 366 * 864e5))
+    return { error: "Escolha uma data futura (até 1 ano) para agendar." };
   if (coverImage && !/^\/(covers|media)\//.test(coverImage)) return { error: "Capa inválida." };
 
   const ptRow = { ...pt, slug: pt.slug || slugify(pt.title) };
@@ -74,7 +80,15 @@ export async function savePost(_: AdminState, form: FormData): Promise<AdminStat
   }
 
   const current = id ? await db.post.findUnique({ where: { id }, select: { publishedAt: true } }) : null;
-  const publishedAt = intent === "publish" ? current?.publishedAt ?? new Date() : intent === "draft" ? null : current?.publishedAt ?? null;
+  // publicar: mantém a data original se já estava no ar; agendado (data futura) passa a agora
+  const was = current?.publishedAt ?? null;
+  // agendar um post já no ar tirá-lo-ia do ar até à data: recusa
+  if (intent === "schedule" && was && was <= now) return { error: "Este post já está publicado; despublique antes de agendar." };
+  const publishedAt =
+    intent === "publish" ? (was && was <= now ? was : now)
+    : intent === "schedule" ? scheduleAt
+    : intent === "draft" ? null
+    : was;
 
   const translations = [{ locale: "pt" as const, ...ptRow }, ...(enRow ? [{ locale: "en" as const, ...enRow }] : [])];
   const post = await db.$transaction(async (tx) => {
@@ -94,7 +108,7 @@ export async function savePost(_: AdminState, form: FormData): Promise<AdminStat
 
   refresh();
   if (!id) redirect(`/admin/posts/${post.id}?saved=1`);
-  return { ok: intent === "publish" ? "Publicado." : intent === "draft" ? "Salvo como rascunho." : "Alterações salvas." };
+  return { ok: intent === "schedule" ? "Agendado." : intent === "publish" ? "Publicado." : intent === "draft" ? "Salvo como rascunho." : "Alterações salvas." };
 }
 
 export async function deletePost(id: string) {
@@ -197,7 +211,7 @@ const LOCK_MS = 15 * 60_000;
 export async function sendNewsletter(postId: string): Promise<AdminState> {
   await requireAdmin();
   const post = await db.post.findUnique({ where: { id: postId }, include: { translations: true } });
-  if (!post?.publishedAt) return { error: "Só é possível enviar posts publicados." };
+  if (!post?.publishedAt || post.publishedAt > new Date()) return { error: "Só é possível enviar posts publicados." };
   if (post.newsletterSentAt) return { error: "Esta edição já foi enviada." };
 
   // Trava antes de enviar: se dois cliques chegarem juntos, só um passa. Expira se o processo morrer a meio.

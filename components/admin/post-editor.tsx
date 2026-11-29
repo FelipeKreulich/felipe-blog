@@ -8,7 +8,7 @@ import { Badge, btnAccent, btnGhost, btnSolid, input, label } from "./ui";
 
 type Lang = { title: string; slug: string; excerpt: string; content: string };
 type Tag = { id: string; namePt: string };
-type PostData = { id: string; coverImage: string | null; published: boolean; tagIds: string[]; pt: Lang | null; en: Lang | null };
+type PostData = { id: string; coverImage: string | null; published: boolean; scheduledAt: string | null; tagIds: string[]; pt: Lang | null; en: Lang | null };
 
 const empty: Lang = { title: "", slug: "", excerpt: "", content: "" };
 const slugify = (s: string) =>
@@ -80,6 +80,21 @@ function LangFields({ k, value, onChange, required }: { k: "pt" | "en"; value: L
   );
 }
 
+// Data/hora local do navegador -> ISO (UTC) num campo escondido; o servidor valida (futuro, até 1 ano).
+function Schedule({ initial, pending }: { initial: string | null; pending: boolean }) {
+  const toLocal = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+  const [value, setValue] = useState(initial ? toLocal(initial) : "");
+  const iso = value ? new Date(value).toISOString() : "";
+  return (
+    <div className="mt-2 grid gap-2 border-t pt-3">
+      <label htmlFor="publishAtLocal" className={label}>Agendar para</label>
+      <input id="publishAtLocal" type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} className={input} />
+      <input type="hidden" name="publishAt" value={iso} />
+      <button name="intent" value="schedule" disabled={pending || !value} className={btnGhost}>{initial ? "Reagendar" : "Agendar"}</button>
+    </div>
+  );
+}
+
 export function PostEditor({ post, tags, justCreated }: { post?: PostData; tags: Tag[]; justCreated?: boolean }) {
   // Submit manual (não <form action>): o React 19 faz form.reset() após a action, o que desmarca
   // checkboxes no DOM mesmo controlados e o próximo envio perderia as tags.
@@ -138,7 +153,9 @@ export function PostEditor({ post, tags, justCreated }: { post?: PostData; tags:
         <div className="space-y-3 border p-4">
           <div className="flex items-center justify-between">
             <span className={label}>Status</span>
-            {post?.published ? <Badge tone="solid">Publicado</Badge> : <Badge tone="accent">Rascunho</Badge>}
+            {post?.published ? <Badge tone="solid">Publicado</Badge>
+              : post?.scheduledAt ? <Badge>Agendado · {new Date(post.scheduledAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</Badge>
+              : <Badge tone="accent">Rascunho</Badge>}
           </div>
           <p role="status" aria-live="polite" className={`min-h-5 font-mono text-[11px] uppercase tracking-wider ${state.error ? "text-accent" : "text-muted-foreground"}`}>
             {state.error ?? state.ok}
@@ -151,8 +168,10 @@ export function PostEditor({ post, tags, justCreated }: { post?: PostData; tags:
               </>
             ) : (
               <>
-                <button name="intent" value="publish" disabled={pending} className={btnAccent}>{pending && <Loader2 className="size-3.5 animate-spin" />}Publicar</button>
-                <button name="intent" value="draft" disabled={pending} className={btnGhost}>Salvar rascunho</button>
+                {post?.scheduledAt && <button name="intent" value="save" disabled={pending} className={btnSolid}>Salvar alterações</button>}
+                <button name="intent" value="publish" disabled={pending} className={btnAccent}>{pending && <Loader2 className="size-3.5 animate-spin" />}{post?.scheduledAt ? "Publicar agora" : "Publicar"}</button>
+                <button name="intent" value="draft" disabled={pending} className={btnGhost}>{post?.scheduledAt ? "Cancelar agendamento" : "Salvar rascunho"}</button>
+                <Schedule initial={post?.scheduledAt ?? null} pending={pending} />
               </>
             )}
           </div>

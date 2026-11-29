@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { live } from "@/lib/posts";
 import { NewsletterControls } from "@/components/admin/newsletter-controls";
 
 export default async function AdminNewsletter() {
@@ -8,7 +9,7 @@ export default async function AdminNewsletter() {
     db.subscriber.count({ where: { confirmedAt: { not: null } } }),
     db.subscriber.count({ where: { confirmedAt: null } }),
     db.post.findMany({
-      where: { publishedAt: { not: null } },
+      where: { publishedAt: live() },
       orderBy: { publishedAt: "desc" },
       take: 20,
       include: { translations: { where: { locale: "pt" }, select: { title: true } }, _count: { select: { deliveries: true } } },

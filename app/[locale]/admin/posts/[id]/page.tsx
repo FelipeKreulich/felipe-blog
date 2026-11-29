@@ -32,13 +32,14 @@ export default async function EditPost({
         post={{
           id: post.id,
           coverImage: post.coverImage,
-          published: !!post.publishedAt,
+          published: !!post.publishedAt && post.publishedAt <= new Date(),
+          scheduledAt: post.publishedAt && post.publishedAt > new Date() ? post.publishedAt.toISOString() : null,
           tagIds: post.tags.map((t) => t.id),
           pt: tr("pt") ?? null,
           en: tr("en") ?? null,
         }}
       />
-      {post.publishedAt && (
+      {post.publishedAt && post.publishedAt <= new Date() && (
         <section className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
           <h2 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
             Newsletter

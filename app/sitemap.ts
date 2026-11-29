@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { live } from "@/lib/posts";
 import { absolute, localePath } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await db.post.findMany({
-    where: { publishedAt: { not: null } },
+    where: { publishedAt: live() },
     select: { updatedAt: true, translations: { select: { locale: true, slug: true } } },
   });
   const latest = posts.reduce((d, p) => (p.updatedAt > d ? p.updatedAt : d), new Date(0));

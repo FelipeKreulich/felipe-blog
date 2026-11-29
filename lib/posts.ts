@@ -6,6 +6,9 @@ export type PostCard = {
   id: string; href: string; cover: string | null; title: string; excerpt: string; meta: string; tag: string | null; tagSlug: string | null;
 };
 
+// Público = publicado e já com data <= agora (data futura = agendado).
+export const live = () => ({ lte: new Date() });
+
 export const readMinutes = (md: string) => Math.max(1, Math.ceil(md.trim().split(/\s+/).length / 200));
 
 // Posts publicados no idioma, já formatados para card.
@@ -13,7 +16,7 @@ export async function getPostCards(locale: string, take?: number, where?: Prisma
   const t = await getTranslations({ locale, namespace: "home" });
   const fmt = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { day: "2-digit", month: "short", year: "numeric" });
   const posts = await db.post.findMany({
-    where: { AND: [{ publishedAt: { not: null }, translations: { some: { locale: locale as Locale } } }, where ?? {}] },
+    where: { AND: [{ publishedAt: live(), translations: { some: { locale: locale as Locale } } }, where ?? {}] },
     orderBy: { publishedAt: "desc" },
     take,
     include: { translations: { where: { locale: locale as Locale } }, tags: true },
