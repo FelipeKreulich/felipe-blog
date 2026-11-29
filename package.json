@@ -10,7 +10,8 @@
     "admin:create": "tsx --env-file=.env scripts/create-admin.ts",
     "content:publish": "tsx --env-file-if-exists=.env scripts/publish-content.ts",
     "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "test:smoke": "tsx --test tests/smoke.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
