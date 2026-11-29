@@ -84,7 +84,8 @@
     "back": "Back",
     "by": "By",
     "stats": "{likes, plural, =0 {No likes} one {# like} other {# likes}} · {comments, plural, =0 {no comments} one {# comment} other {# comments}}",
-    "onlyIn": "This article is only available in Portuguese."
+    "onlyIn": "This article is only available in Portuguese.",
+    "related": "Read next"
   },
   "auth": {
     "name": "Name",

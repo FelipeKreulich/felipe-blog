@@ -13,7 +13,8 @@ import { db } from "@/lib/db";
 import { LikeButton } from "@/components/post/like-button";
 import { Comments } from "@/components/post/comments";
 import { Share } from "@/components/post/share";
-import { readMinutes } from "@/lib/posts";
+import { getPostCards, readMinutes } from "@/lib/posts";
+import { PostList } from "@/components/post/post-list";
 
 export const revalidate = 60;
 
@@ -39,6 +40,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/posts/[s
   };
 }
 
+// Mesma tag primeiro (mais recentes), completa com os mais recentes do site; nunca o próprio post.
+async function getRelated(locale: string, id: string, tagIds: string[]) {
+  const same = tagIds.length ? await getPostCards(locale, 3, { id: { not: id }, tags: { some: { id: { in: tagIds } } } }) : [];
+  if (same.length === 3) return same;
+  const rest = await getPostCards(locale, 3 - same.length, { id: { notIn: [id, ...same.map((c) => c.id)] } });
+  return [...same, ...rest];
+}
+
 export default async function PostPage({ params }: PageProps<"/[locale]/posts/[slug]">) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -51,9 +60,10 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
   const t = await getTranslations("post");
   const th = await getTranslations("home");
   const me = await getCurrentUser();
-  const [html, liked] = await Promise.all([
+  const [html, liked, related] = await Promise.all([
     renderMarkdown(tr.content),
     me ? db.like.findUnique({ where: { postId_userId: { postId: post.id, userId: me.id } } }).then(Boolean) : false,
+    getRelated(locale, post.id, post.tags.map((tg) => tg.id)),
   ]);
   const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { dateStyle: "long" }).format(post.publishedAt!);
   const minutes = readMinutes(tr.content);
@@ -114,6 +124,12 @@ export default async function PostPage({ params }: PageProps<"/[locale]/posts/[s
           </a>
         </div>
         <div className="border-b py-6"><Share path={`/posts/${tr.slug}`} title={tr.title} /></div>
+        {related.length > 0 && (
+          <section aria-labelledby="related" className="mt-16">
+            <h2 id="related" className="border-y py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">{t("related")}</h2>
+            <PostList posts={related} />
+          </section>
+        )}
         <div className="mt-16">
           <Comments postId={post.id} path={`/posts/${tr.slug}`} />
         </div>
