@@ -23,6 +23,6 @@ export function ReadingProgress({ target }: { target: string }) {
   }, [target]);
   return (
     <div ref={bar} aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-100 ease-linear motion-reduce:transition-none" />
+      className="fixed inset-x-0 top-0 z-50 h-1 origin-left scale-x-0 bg-accent transition-transform duration-100 ease-linear motion-reduce:transition-none" />
   );
 }
